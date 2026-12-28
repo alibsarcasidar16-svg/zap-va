@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { APP_EDITION } from '../config/plans';
 import type {
   GcashPaymentRecord,
   LicenseSummary,
@@ -247,12 +248,13 @@ export async function submitGcashPayment(
     };
   }
 
-  // Matches the exact confirmed schema of original Zap's public.gcash_payments table
+  // Matches public.gcash_payments schema after adding optional app_edition column
   const { error } = await supabase.from('gcash_payments').insert({
     user_id: input.userId,
     reference_number: input.referenceNumber.trim(),
     amount: input.amount,
     status: 'pending',
+    app_edition: APP_EDITION,
   });
 
   if (error) {
