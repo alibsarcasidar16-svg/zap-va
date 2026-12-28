@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #F4F3EF;
+  --card: #FCFBF9;
+  --surface: #ECEAE4;
+  --border: #DFDCD5;
+  --ink: #181715;
+  --muted: #63605A;
+  --accent: #181715;
+  --accent-hover: #2E2D29;
+  --accent-tint: #ECEAE4;
+  --accent-ink: #181715;
+  --bolt: #EAB308;
+  --bolt-soft: #FBF4D8;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
