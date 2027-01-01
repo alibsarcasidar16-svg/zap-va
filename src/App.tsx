@@ -56,6 +56,13 @@ function parseInitialRoute(): 'signup' | 'billing' | 'dashboard' | 'reset-passwo
 export default function App() {
   const store = useZapStore();
 
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('zap_va_theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [activeView, setActiveView] = useState<AppView>('landing');
   const [accountOpen, setAccountOpen] = useState(false);
   const [accountMode, setAccountMode] = useState<AccountModalMode>('signin');
@@ -77,6 +84,15 @@ export default function App() {
     setDevices(devs);
     setPayments(pays);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem('zap_va_theme', theme);
+    } catch {
+      // Ignore storage quota / privacy mode errors.
+    }
+  }, [theme]);
 
   useEffect(() => {
     const route = parseInitialRoute();
@@ -195,6 +211,10 @@ export default function App() {
         user={user}
         license={license}
         activeView={activeView}
+        theme={theme}
+        onToggleTheme={() =>
+          setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+        }
         onChangeView={(view) => {
           setActiveView(view);
           window.scrollTo({ top: 0, behavior: 'smooth' });

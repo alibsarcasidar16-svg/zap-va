@@ -58,7 +58,7 @@ export function PricingSection({
           <div className="flex flex-col justify-between rounded-2xl border border-hairline bg-card p-8">
             <div>
               <div className="flex items-center justify-between gap-4">
-                <h3 className="text-lg font-semibold text-ink">Zap! Monthly</h3>
+                <h3 className="text-lg font-semibold text-ink">Zap! VA Monthly</h3>
                 <span className="rounded-md border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink">
                   3-Day Free Trial
                 </span>
@@ -117,11 +117,11 @@ export function PricingSection({
           </div>
 
           {/* Annual */}
-          <div className="flex flex-col justify-between rounded-2xl border border-ink bg-card p-8 shadow-sm">
+          <div className="flex flex-col justify-between rounded-2xl border-2 border-bolt-border bg-card p-8 shadow-sm">
             <div>
               <div className="flex items-center justify-between gap-4">
-                <h3 className="text-lg font-semibold text-ink">Zap! Annual</h3>
-                <span className="rounded-md bg-ink px-2.5 py-1 text-xs font-semibold text-[#FACC15] tabular-nums">
+                <h3 className="text-lg font-semibold text-ink">Zap! VA Annual</h3>
+                <span className="rounded-md border border-bolt-border/50 bg-bolt-soft px-2.5 py-1 text-xs font-semibold text-bolt-ink tabular-nums">
                   Save {formatPhp(annual.savingsPhp ?? 188)}
                 </span>
               </div>
@@ -161,7 +161,7 @@ export function PricingSection({
               <button
                 type="button"
                 onClick={() => onOpenUpgrade('1y')}
-                className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-accent px-6 text-sm font-semibold text-white hover:bg-accent-hover"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-accent px-6 text-sm font-semibold text-ink-inv hover:bg-accent-hover"
               >
                 Choose Annual Plan
               </button>

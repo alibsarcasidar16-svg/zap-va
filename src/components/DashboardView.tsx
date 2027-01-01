@@ -49,10 +49,10 @@ export function DashboardView({
 
   const badgeClass =
     license.status === 'active'
-      ? 'border-ink bg-ink text-[#FACC15]'
+      ? 'border-emerald/40 bg-emerald-soft text-emerald-ink'
       : license.status === 'expired' || license.status === 'error'
-        ? 'border-red-200 bg-red-50 text-red-700'
-        : 'border-bolt/50 bg-bolt-soft text-ink';
+        ? 'border-danger/30 bg-danger-soft text-danger'
+        : 'border-bolt-border/50 bg-bolt-soft text-bolt-ink';
 
   const handleRemove = async (deviceId: string) => {
     setRemovingId(deviceId);
@@ -83,7 +83,7 @@ export function DashboardView({
           <div>
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-bolt" strokeWidth={1.5} />
+                <ShieldCheck className="h-4 w-4 text-bolt-ink" strokeWidth={1.5} />
                 <h2 className="text-base font-semibold text-ink">
                   License Status
                 </h2>
@@ -136,7 +136,7 @@ export function DashboardView({
           <div>
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <Download className="h-4 w-4 text-bolt" strokeWidth={1.5} />
+                <Download className="h-4 w-4 text-bolt-ink" strokeWidth={1.5} />
                 <h2 className="text-base font-semibold text-ink">
                   Desktop App
                 </h2>
@@ -160,7 +160,7 @@ export function DashboardView({
               onClick={() =>
                 onNotify('Downloading Zap-VA-Windows.exe', 'success')
               }
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-ink-inv hover:bg-accent-hover"
             >
               <Download className="h-4 w-4" strokeWidth={1.5} />
               <span>Download Zap-VA-Windows.exe</span>
@@ -225,7 +225,7 @@ export function DashboardView({
                   type="button"
                   disabled={removingId === device.id}
                   onClick={() => handleRemove(device.id)}
-                  className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-hairline bg-canvas px-3.5 text-xs font-medium text-ink hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                  className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-hairline bg-canvas px-3.5 text-xs font-medium text-ink hover:border-danger/30 hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>

@@ -17,9 +17,9 @@ interface BillingViewProps {
 }
 
 const STATUS_BADGE: Record<PaymentStatusLabel, string> = {
-  Pending: 'border-bolt/50 bg-bolt-soft text-ink',
-  Approved: 'border-ink bg-ink text-[#FACC15]',
-  Rejected: 'border-red-200 bg-red-50 text-red-700',
+  Pending: 'border-bolt-border/50 bg-bolt-soft text-bolt-ink',
+  Approved: 'border-emerald/40 bg-emerald-soft text-emerald-ink',
+  Rejected: 'border-danger/30 bg-danger-soft text-danger',
 };
 
 function formatDateTime(iso: string | null): string {
@@ -132,7 +132,7 @@ export function BillingView({
                       {plan.label}
                     </span>
                     {plan.savingsPhp ? (
-                      <span className="rounded bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-[#FACC15] tabular-nums">
+                      <span className="rounded border border-bolt-border/50 bg-bolt-soft px-1.5 py-0.5 text-[10px] font-semibold text-bolt-ink tabular-nums">
                         Save {formatPhp(plan.savingsPhp)}
                       </span>
                     ) : isSelected ? (
@@ -212,7 +212,7 @@ export function BillingView({
                   setError('');
                 }}
                 placeholder="e.g. 9012345678901"
-                className="mt-1 w-full rounded-lg border border-hairline bg-surface px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:border-ink focus:bg-canvas focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-hairline bg-input-bg px-3 py-2 font-mono text-sm text-ink placeholder:text-subtle focus:border-ink focus:outline-none"
               />
             </div>
 
@@ -227,7 +227,7 @@ export function BillingView({
             </div>
 
             {error && (
-              <p role="alert" className="text-xs font-medium text-red-700">
+              <p role="alert" className="text-xs font-medium text-danger">
                 {error}
               </p>
             )}
@@ -235,7 +235,7 @@ export function BillingView({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+              className="w-full rounded-lg bg-accent py-2.5 text-sm font-semibold text-ink-inv hover:bg-accent-hover disabled:opacity-50"
             >
               {submitting ? 'Submitting...' : 'Submit Payment'}
             </button>

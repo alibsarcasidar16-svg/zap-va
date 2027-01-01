@@ -73,7 +73,7 @@ export function FeaturesSection() {
                 <div
                   className={`flex h-10 w-10 items-center justify-center rounded-lg border ${
                     feature.highlight
-                      ? 'border-bolt/40 bg-bolt-soft text-bolt'
+                      ? 'border-bolt-border/40 bg-bolt-soft text-bolt-ink'
                       : 'border-hairline bg-surface text-ink'
                   }`}
                 >
@@ -91,7 +91,7 @@ export function FeaturesSection() {
                 {feature.example && (
                   <div className="mt-6 rounded-lg border border-hairline bg-surface p-3 font-mono text-xs text-ink">
                     <div className="flex items-center gap-2.5">
-                      <span className="rounded border border-bolt/50 bg-bolt-soft px-2 py-0.5 font-semibold text-ink">
+                      <span className="rounded border border-bolt-border/50 bg-bolt-soft px-2 py-0.5 font-semibold text-bolt-ink">
                         {feature.example.trigger}
                       </span>
                       <span className="text-muted" aria-hidden="true">

@@ -223,7 +223,7 @@ export function LiveDemoSection({
           </p>
           <h2 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
             Try typing{' '}
-            <span className="rounded-md border border-bolt/50 bg-bolt-soft px-2 py-0.5 font-mono text-2xl text-ink sm:text-3xl">
+            <span className="rounded-md border border-bolt-border/50 bg-bolt-soft px-2 py-0.5 font-mono text-2xl font-semibold text-bolt-ink sm:text-3xl">
               a1
             </span>{' '}
             right here.
@@ -234,17 +234,21 @@ export function LiveDemoSection({
           </p>
         </div>
 
-        <div className="mt-8 overflow-hidden rounded-2xl border border-hairline bg-card shadow-sm">
+        <div className="mt-8 overflow-hidden rounded-2xl border border-hairline-strong bg-card shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline bg-surface px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2.5">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-hairline" />
-                <span className="h-2.5 w-2.5 rounded-full bg-hairline" />
-                <span className="h-2.5 w-2.5 rounded-full bg-hairline" />
-              </div>
-              <span className="font-mono text-xs text-ink">
-                Zap! Live Text-Expansion Demo
+              <img
+                src="/logo.svg"
+                alt=""
+                className="h-5 w-5 rounded object-contain"
+              />
+              <span className="font-mono text-xs font-medium text-ink">
+                Zap! VA Live Demo
               </span>
+              <span
+                className="h-2 w-2 rounded-full bg-emerald"
+                aria-hidden="true"
+              />
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
@@ -253,7 +257,7 @@ export function LiveDemoSection({
                   key={trig}
                   type="button"
                   onClick={() => handleQuickTest(trig)}
-                  className="min-h-[36px] rounded-md border border-hairline bg-canvas px-3 py-1 font-mono text-[11px] font-medium text-ink hover:border-ink hover:bg-bolt-soft sm:min-h-[32px]"
+                  className="min-h-[36px] rounded-md border border-hairline bg-card px-3 py-1 font-mono text-[11px] font-semibold text-ink hover:border-bolt-border hover:bg-bolt-soft hover:text-bolt-ink sm:min-h-[32px]"
                 >
                   Test {trig}
                 </button>
@@ -270,7 +274,7 @@ export function LiveDemoSection({
                     Live Typing Box
                   </span>
                   {lastExpanded && (
-                    <span className="rounded border border-bolt/50 bg-bolt-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-ink">
+                    <span className="rounded border border-bolt-border/50 bg-bolt-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-bolt-ink">
                       Expanded {lastExpanded}
                     </span>
                   )}
@@ -308,7 +312,7 @@ export function LiveDemoSection({
                 onChange={handleSandboxChange}
                 placeholder="Type a1, a2, a3, or a5 here and watch the full script write itself..."
                 aria-label="Live Text Expansion Demo Box"
-                className="min-h-[240px] w-full flex-1 resize-y rounded-xl border border-hairline bg-surface p-4 text-sm leading-relaxed text-ink placeholder:text-muted focus:border-ink focus:bg-canvas focus:outline-none"
+                className="min-h-[240px] w-full flex-1 resize-y rounded-xl border border-hairline bg-input-bg p-4 text-sm leading-relaxed text-ink placeholder:text-subtle focus:border-ink focus:outline-none"
               />
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -318,8 +322,8 @@ export function LiveDemoSection({
                     onClick={() => setActiveFolder('all')}
                     className={`rounded-full border px-3 py-1 text-xs font-medium ${
                       activeFolder === 'all'
-                        ? 'border-ink bg-ink text-white'
-                        : 'border-hairline bg-canvas text-muted hover:text-ink'
+                        ? 'border-ink bg-ink text-ink-inv'
+                        : 'border-hairline bg-canvas text-muted hover:border-hairline-strong hover:text-ink'
                     }`}
                   >
                     All ({snippets.length})
@@ -331,8 +335,8 @@ export function LiveDemoSection({
                       onClick={() => setActiveFolder(f)}
                       className={`rounded-full border px-3 py-1 text-xs font-medium ${
                         activeFolder === f
-                          ? 'border-ink bg-ink text-white'
-                          : 'border-hairline bg-canvas text-muted hover:text-ink'
+                          ? 'border-ink bg-ink text-ink-inv'
+                          : 'border-hairline bg-canvas text-muted hover:border-hairline-strong hover:text-ink'
                       }`}
                     >
                       {f}
@@ -346,7 +350,7 @@ export function LiveDemoSection({
                     setIsCreating(true);
                     setSelectedId(null);
                   }}
-                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+                  className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-ink-inv hover:bg-accent-hover"
                 >
                   <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>New Snippet</span>
@@ -366,15 +370,15 @@ export function LiveDemoSection({
                       }}
                       className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left ${
                         isSelected
-                          ? 'border-ink bg-surface'
-                          : 'border-hairline bg-canvas hover:bg-surface/70'
+                          ? 'border-bolt-border bg-card'
+                          : 'border-hairline bg-canvas hover:border-hairline-strong hover:bg-surface-hover'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span
                           className={`rounded border px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
                             isSelected
-                              ? 'border-bolt/50 bg-bolt-soft text-ink'
+                              ? 'border-bolt-border/60 bg-bolt-soft text-bolt-ink'
                               : 'border-hairline bg-surface text-ink'
                           }`}
                         >
@@ -420,14 +424,14 @@ export function LiveDemoSection({
                         }
                       }}
                       aria-label="Delete snippet"
-                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-lg border border-hairline bg-canvas px-2.5 py-1.5 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-lg border border-hairline bg-canvas px-2.5 py-1.5 text-xs font-medium text-muted hover:border-danger/30 hover:bg-danger-soft hover:text-danger"
                     >
                       <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                     </button>
                   )}
                   <button
                     type="submit"
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-ink-inv hover:bg-accent-hover"
                   >
                     <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
                     <span>Save</span>
@@ -453,7 +457,7 @@ export function LiveDemoSection({
                         setError('');
                       }}
                       placeholder="a9"
-                      className="mt-1 w-full rounded-lg border border-hairline bg-canvas px-3 py-2 font-mono text-sm font-semibold text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-hairline bg-input-bg px-3 py-2 font-mono text-sm font-semibold text-bolt-ink placeholder:text-subtle focus:border-ink focus:outline-none"
                     />
                   </div>
                   <div className="col-span-2">
@@ -467,7 +471,7 @@ export function LiveDemoSection({
                       id="demo-folder"
                       value={folder}
                       onChange={(e) => setFolder(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-hairline bg-canvas px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-hairline bg-input-bg px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
                     >
                       {folders.map((name) => (
                         <option key={name} value={name}>
@@ -494,7 +498,7 @@ export function LiveDemoSection({
                       setError('');
                     }}
                     placeholder="Client follow-up message"
-                    className="mt-1 w-full rounded-lg border border-hairline bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-hairline bg-input-bg px-3 py-2 text-sm text-ink placeholder:text-subtle focus:border-ink focus:outline-none"
                   />
                 </div>
 
@@ -533,12 +537,12 @@ export function LiveDemoSection({
                       setError('');
                     }}
                     placeholder="Write the full text that expands when you type the trigger..."
-                    className="mt-1.5 w-full resize-y rounded-lg border border-hairline bg-canvas px-3 py-2.5 text-sm leading-relaxed text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                    className="mt-1.5 w-full resize-y rounded-lg border border-hairline bg-input-bg px-3 py-2.5 text-sm leading-relaxed text-ink placeholder:text-subtle focus:border-ink focus:outline-none"
                   />
                 </div>
 
                 {error && (
-                  <p role="alert" className="text-xs font-medium text-red-700">
+                  <p role="alert" className="text-xs font-medium text-danger">
                     {error}
                   </p>
                 )}

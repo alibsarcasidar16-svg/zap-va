@@ -239,7 +239,7 @@ export function AccountModal({
                     onClose();
                     onOpenUpgrade();
                   }}
-                  className="min-h-[44px] w-full rounded-lg bg-accent py-2 text-xs font-semibold text-white hover:bg-accent-hover"
+                  className="min-h-[44px] w-full rounded-lg bg-accent py-2 text-xs font-semibold text-ink-inv hover:bg-accent-hover"
                 >
                   Upgrade to Pro
                 </button>
@@ -248,7 +248,7 @@ export function AccountModal({
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-hairline bg-canvas py-2 text-xs font-medium text-ink hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-hairline bg-canvas py-2 text-xs font-medium text-ink hover:border-danger/30 hover:bg-danger-soft hover:text-danger"
               >
                 <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>Sign Out</span>
@@ -307,7 +307,7 @@ export function AccountModal({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="mt-1 min-h-[42px] w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:bg-canvas focus:outline-none"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-hairline bg-input-bg px-3 py-2 text-sm text-ink placeholder:text-subtle focus:border-accent focus:outline-none"
                   autoFocus
                 />
               </div>
@@ -330,7 +330,7 @@ export function AccountModal({
                         setError('');
                         setInfo('');
                       }}
-                      className="text-xs font-medium text-muted hover:text-ink"
+                      className="text-xs font-medium text-bolt-ink hover:text-ink"
                     >
                       Forgot password?
                     </button>
@@ -344,19 +344,19 @@ export function AccountModal({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimum 6 characters"
-                  className="mt-1 min-h-[42px] w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:bg-canvas focus:outline-none"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-hairline bg-input-bg px-3 py-2 text-sm text-ink placeholder:text-subtle focus:border-accent focus:outline-none"
                   autoFocus={mode === 'reset'}
                 />
               </div>
             )}
 
             {error && (
-              <p role="alert" className="text-xs font-medium text-red-700">
+              <p role="alert" className="text-xs font-medium text-danger">
                 {error}
               </p>
             )}
             {info && (
-              <p role="status" className="text-xs font-medium text-emerald-700">
+              <p role="status" className="text-xs font-medium text-emerald-ink">
                 {info}
               </p>
             )}
@@ -364,7 +364,7 @@ export function AccountModal({
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[44px] w-full rounded-lg bg-accent py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+              className="min-h-[44px] w-full rounded-lg bg-accent py-2 text-xs font-semibold text-ink-inv hover:bg-accent-hover disabled:opacity-50"
             >
               {loading
                 ? 'Please wait...'

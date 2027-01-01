@@ -21,24 +21,36 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
             : toast.tone === 'danger'
               ? AlertCircle
               : Info;
+        const containerClass =
+          toast.tone === 'success'
+            ? 'border-emerald/40 bg-emerald-soft'
+            : toast.tone === 'danger'
+              ? 'border-danger/30 bg-danger-soft'
+              : 'border-hairline bg-card';
         const iconColor =
           toast.tone === 'success'
-            ? 'text-accent-ink'
+            ? 'text-emerald-ink'
             : toast.tone === 'danger'
-              ? 'text-red-700'
+              ? 'text-danger'
               : 'text-muted';
+        const titleColor =
+          toast.tone === 'success'
+            ? 'text-emerald-ink'
+            : toast.tone === 'danger'
+              ? 'text-danger'
+              : 'text-ink';
 
         return (
           <div
             key={toast.id}
-            className="flex items-start gap-2.5 rounded-xl border border-hairline bg-canvas px-3.5 py-3 shadow-md"
+            className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 shadow-md ${containerClass}`}
           >
             <Icon
               className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`}
-              strokeWidth={1.5}
+              strokeWidth={1.75}
             />
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-ink">{toast.title}</p>
+              <p className={`text-xs font-semibold ${titleColor}`}>{toast.title}</p>
               {toast.description && (
                 <p className="mt-0.5 text-[11px] text-muted">
                   {toast.description}

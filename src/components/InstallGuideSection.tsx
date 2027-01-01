@@ -32,12 +32,12 @@ export function InstallGuideSection() {
   return (
     <section
       id="install-guide"
-      className="border-b border-hairline bg-card py-16 sm:py-24"
+      className="border-b border-hairline bg-canvas py-16 sm:py-24"
     >
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3 py-1 text-xs font-medium text-ink">
-            <ShieldAlert className="h-3.5 w-3.5 text-bolt" strokeWidth={1.5} />
+            <ShieldAlert className="h-3.5 w-3.5 text-bolt-ink" strokeWidth={1.5} />
             <span>First-Launch Note</span>
           </div>
           <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
@@ -55,7 +55,7 @@ export function InstallGuideSection() {
             href={DESKTOP_DOWNLOAD_PATH}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-ink-inv hover:bg-accent-hover"
           >
             <Download className="h-4 w-4" strokeWidth={1.5} />
             <span>Download Zap! for Windows ({DESKTOP_APP_VERSION})</span>
