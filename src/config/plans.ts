@@ -1,9 +1,9 @@
 import type { PlanOption } from '../types/zap';
 
 export const APP_EDITION = 'general';
-export const DESKTOP_APP_VERSION = 'v2.2.0';
+export const DESKTOP_APP_VERSION = 'v2.2.1';
 export const DESKTOP_DOWNLOAD_PATH =
-  'https://github.com/alibsarcasidar16-svg/zap-va/releases/download/v2.2.0/Zap-VA-Windows.exe';
+  'https://github.com/alibsarcasidar16-svg/zap-va/releases/download/v2.2.1/Zap-VA-Windows.exe';
 
 export const PLAN_OPTIONS: PlanOption[] = [
   {
