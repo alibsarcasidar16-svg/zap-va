@@ -43,22 +43,12 @@ export function BillingView({
   onNotify,
 }: BillingViewProps) {
   const [selectedPlanId, setSelectedPlanId] = useState<PlanId>(initialPlanId);
-  const [amountInput, setAmountInput] = useState(
-    String(
-      (PLAN_OPTIONS.find((p) => p.id === initialPlanId) ?? PLAN_OPTIONS[0])
-        .pricePhp
-    )
-  );
   const [referenceNumber, setReferenceNumber] = useState('');
-  const [senderName, setSenderName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     setSelectedPlanId(initialPlanId);
-    const plan =
-      PLAN_OPTIONS.find((p) => p.id === initialPlanId) ?? PLAN_OPTIONS[0];
-    setAmountInput(String(plan.pricePhp));
   }, [initialPlanId]);
 
   const selectedPlan =
@@ -66,19 +56,14 @@ export function BillingView({
 
   const handleSelectPlan = (planId: PlanId) => {
     setSelectedPlanId(planId);
-    const plan = PLAN_OPTIONS.find((p) => p.id === planId) ?? PLAN_OPTIONS[0];
-    setAmountInput(String(plan.pricePhp));
+    setError('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const numericAmount = Number(amountInput);
-    if (!referenceNumber.trim()) {
-      setError('Enter your payment reference number.');
-      return;
-    }
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      setError('Enter a valid amount greater than 0.');
+    const cleanRef = referenceNumber.trim();
+    if (cleanRef.length < 4 || cleanRef.length > 64) {
+      setError('Enter a valid reference number (4 to 64 characters).');
       return;
     }
 
@@ -87,10 +72,8 @@ export function BillingView({
     try {
       const res = await submitGcashPayment({
         userId,
-        referenceNumber: referenceNumber.trim(),
-        amount: numericAmount,
-        planType: selectedPlan.label,
-        senderName: senderName.trim() || undefined,
+        referenceNumber: cleanRef,
+        amount: selectedPlan.pricePhp,
       });
 
       if (!res.success) {
@@ -99,7 +82,6 @@ export function BillingView({
       }
 
       setReferenceNumber('');
-      setSenderName('');
       onNotify('Payment submitted for verification', 'success');
       onPaymentSubmitted();
     } finally {
@@ -189,7 +171,7 @@ export function BillingView({
                 Amount to Send via GCash
               </p>
               <p className="mt-1 text-2xl font-semibold text-ink tabular-nums">
-                {formatPhp(Number(amountInput) || selectedPlan.pricePhp)}
+                {formatPhp(selectedPlan.pricePhp)}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted">
                 Scan the QR code with GCash, send the exact amount shown, and
@@ -235,42 +217,13 @@ export function BillingView({
             </div>
 
             <div>
-              <label
-                htmlFor="billing-amount"
-                className="block text-xs font-medium text-ink"
-              >
+              <p className="block text-xs font-medium text-ink">
                 Amount (PHP)
-              </label>
-              <input
-                id="billing-amount"
-                type="number"
-                min="1"
-                step="0.01"
-                required
-                value={amountInput}
-                onChange={(e) => {
-                  setAmountInput(e.target.value);
-                  setError('');
-                }}
-                className="mt-1 w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink tabular-nums focus:border-ink focus:bg-canvas focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="billing-sender"
-                className="block text-xs font-medium text-ink"
-              >
-                Sender Name (Optional)
-              </label>
-              <input
-                id="billing-sender"
-                type="text"
-                value={senderName}
-                onChange={(e) => setSenderName(e.target.value)}
-                placeholder="Name on payment receipt"
-                className="mt-1 w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:bg-canvas focus:outline-none"
-              />
+              </p>
+              <div className="mt-1 flex min-h-[42px] items-center justify-between rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink tabular-nums">
+                <span className="font-semibold">{formatPhp(selectedPlan.pricePhp)}</span>
+                <span className="text-xs text-muted">{selectedPlan.label}</span>
+              </div>
             </div>
 
             {error && (

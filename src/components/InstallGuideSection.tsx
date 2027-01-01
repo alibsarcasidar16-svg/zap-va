@@ -48,13 +48,14 @@ export function InstallGuideSection() {
             <span className="rounded border border-hairline bg-surface px-1.5 py-0.5 font-mono text-sm font-medium text-ink">
               More info -&gt; Run anyway
             </span>
-            .
+            . Starting with <span className="font-mono text-sm text-ink">{DESKTOP_APP_VERSION}</span>, future updates install automatically inside Zap! VA.
           </p>
 
           <a
             href={DESKTOP_DOWNLOAD_PATH}
-            download="Zap-VA-Windows.exe"
-            className="mt-5 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover"
           >
             <Download className="h-4 w-4" strokeWidth={1.5} />
             <span>Download Zap! for Windows ({DESKTOP_APP_VERSION})</span>

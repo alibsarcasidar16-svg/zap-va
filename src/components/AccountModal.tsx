@@ -1,15 +1,19 @@
 import type { User } from '@supabase/supabase-js';
 import { LogOut, ShieldCheck, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { LicenseSummary } from '../types/zap';
+
+export type AccountModalMode = 'signin' | 'signup' | 'forgot' | 'reset';
 
 interface AccountModalProps {
   user: User | null;
   license: LicenseSummary;
+  initialMode?: AccountModalMode;
   onClose: () => void;
   onOpenUpgrade: () => void;
   onSignedOut: () => void;
+  onAuthSuccess?: () => void;
   onNotify: (title: string, tone?: 'default' | 'success' | 'danger') => void;
 }
 
@@ -27,24 +31,79 @@ function formatExpiry(iso: string | null): string {
 export function AccountModal({
   user,
   license,
+  initialMode = 'signin',
   onClose,
   onOpenUpgrade,
   onSignedOut,
+  onAuthSuccess,
   onNotify,
 }: AccountModalProps) {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<AccountModalMode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+
+  useEffect(() => {
+    setMode(initialMode);
+    setError('');
+    setInfo('');
+  }, [initialMode]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
     setError('');
+    setInfo('');
     setLoading(true);
 
     try {
+      if (mode === 'forgot') {
+        const cleanEmail = email.trim();
+        if (!cleanEmail) {
+          setError('Enter your email address.');
+          return;
+        }
+        const { error: resetErr } = await supabase.auth.resetPasswordForEmail(
+          cleanEmail,
+          { redirectTo: `${window.location.origin}/?view=reset-password` }
+        );
+        if (resetErr) {
+          setError(resetErr.message);
+          return;
+        }
+        setInfo(`Password reset link sent to ${cleanEmail}. Check your inbox.`);
+        return;
+      }
+
+      if (mode === 'reset') {
+        if (password.length < 6) {
+          setError('Password must be at least 6 characters.');
+          return;
+        }
+        const { error: updateErr } = await supabase.auth.updateUser({
+          password,
+        });
+        if (updateErr) {
+          setError(updateErr.message);
+          return;
+        }
+        onNotify('Password updated successfully', 'success');
+        onClose();
+        return;
+      }
+
       if (mode === 'signin') {
         const { error: signInErr } = await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -55,6 +114,7 @@ export function AccountModal({
           return;
         }
         onNotify('Signed in successfully', 'success');
+        onAuthSuccess?.();
         onClose();
       } else {
         const { data, error: signUpErr } = await supabase.auth.signUp({
@@ -67,11 +127,11 @@ export function AccountModal({
         }
         if (data.session) {
           onNotify('Account created and signed in', 'success');
+          onAuthSuccess?.();
           onClose();
         } else {
-          onNotify(
-            'Account created. Check your email to confirm sign-in.',
-            'success'
+          setInfo(
+            'Account created. Check your email to confirm your account before signing in.'
           );
           setMode('signin');
         }
@@ -87,6 +147,26 @@ export function AccountModal({
     onSignedOut();
     onClose();
   };
+
+  const heading =
+    mode === 'reset'
+      ? 'Set New Password'
+      : mode === 'forgot'
+        ? 'Reset Password'
+        : user
+          ? 'Account'
+          : mode === 'signup'
+            ? 'Start 3-Day Free Trial'
+            : 'Sign In';
+
+  const subtitle =
+    mode === 'reset'
+      ? 'Choose a new password for your Zap! VA account.'
+      : mode === 'forgot'
+        ? 'Enter your email and we will send a recovery link.'
+        : user
+          ? 'Subscription status from the shared Zap system.'
+          : 'Sign in or create an account to activate Zap! VA on Windows.';
 
   return (
     <div
@@ -106,19 +186,15 @@ export function AccountModal({
               id="account-modal-title"
               className="text-base font-semibold text-ink"
             >
-              {user ? 'Account' : mode === 'signin' ? 'Sign In' : 'Create Account'}
+              {heading}
             </h3>
-            <p className="mt-0.5 text-xs text-muted">
-              {user
-                ? 'Subscription status from the shared Zap system.'
-                : 'Sign in to check your Pro license or submit GCash payment.'}
-            </p>
+            <p className="mt-0.5 text-xs text-muted">{subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close account modal"
-            className="rounded-lg p-1.5 text-muted hover:bg-surface hover:text-ink"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-surface hover:text-ink"
           >
             <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
@@ -129,7 +205,7 @@ export function AccountModal({
             Supabase environment variables are not configured. Zap is running in
             local sandbox mode with full browser persistence.
           </div>
-        ) : user ? (
+        ) : user && mode !== 'reset' ? (
           <div className="mt-5 space-y-4">
             <div className="rounded-xl border border-hairline bg-surface p-4">
               <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-muted">
@@ -163,7 +239,7 @@ export function AccountModal({
                     onClose();
                     onOpenUpgrade();
                   }}
-                  className="w-full rounded-lg bg-accent py-2 text-xs font-semibold text-white hover:bg-accent-hover"
+                  className="min-h-[44px] w-full rounded-lg bg-accent py-2 text-xs font-semibold text-white hover:bg-accent-hover"
                 >
                   Upgrade to Pro
                 </button>
@@ -172,7 +248,7 @@ export function AccountModal({
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-hairline bg-canvas py-2 text-xs font-medium text-ink hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg border border-hairline bg-canvas py-2 text-xs font-medium text-ink hover:border-red-200 hover:bg-red-50 hover:text-red-700"
               >
                 <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>Sign Out</span>
@@ -181,92 +257,139 @@ export function AccountModal({
           </div>
         ) : (
           <form onSubmit={handleAuth} className="mt-5 space-y-4">
-            <div className="grid grid-cols-2 rounded-lg border border-hairline bg-surface p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signin');
-                  setError('');
-                }}
-                className={`rounded-md py-1.5 text-xs font-medium ${
-                  mode === 'signin'
-                    ? 'bg-canvas text-ink shadow-sm'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signup');
-                  setError('');
-                }}
-                className={`rounded-md py-1.5 text-xs font-medium ${
-                  mode === 'signup'
-                    ? 'bg-canvas text-ink shadow-sm'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                Sign Up
-              </button>
-            </div>
+            {(mode === 'signin' || mode === 'signup') && (
+              <div className="grid grid-cols-2 rounded-lg border border-hairline bg-surface p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signin');
+                    setError('');
+                    setInfo('');
+                  }}
+                  className={`min-h-[38px] rounded-md py-1.5 text-xs font-medium ${
+                    mode === 'signin'
+                      ? 'bg-canvas text-ink shadow-sm'
+                      : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signup');
+                    setError('');
+                    setInfo('');
+                  }}
+                  className={`min-h-[38px] rounded-md py-1.5 text-xs font-medium ${
+                    mode === 'signup'
+                      ? 'bg-canvas text-ink shadow-sm'
+                      : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  Sign Up
+                </button>
+              </div>
+            )}
 
-            <div>
-              <label
-                htmlFor="auth-email"
-                className="block text-xs font-medium text-ink"
-              >
-                Email
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                className="mt-1 w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:bg-canvas focus:outline-none"
-                autoFocus
-              />
-            </div>
+            {mode !== 'reset' && (
+              <div>
+                <label
+                  htmlFor="auth-email"
+                  className="block text-xs font-medium text-ink"
+                >
+                  Email
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:bg-canvas focus:outline-none"
+                  autoFocus
+                />
+              </div>
+            )}
 
-            <div>
-              <label
-                htmlFor="auth-password"
-                className="block text-xs font-medium text-ink"
-              >
-                Password
-              </label>
-              <input
-                id="auth-password"
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-                className="mt-1 w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:bg-canvas focus:outline-none"
-              />
-            </div>
+            {mode !== 'forgot' && (
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="auth-password"
+                    className="block text-xs font-medium text-ink"
+                  >
+                    {mode === 'reset' ? 'New Password' : 'Password'}
+                  </label>
+                  {mode === 'signin' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('forgot');
+                        setError('');
+                        setInfo('');
+                      }}
+                      className="text-xs font-medium text-muted hover:text-ink"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="auth-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  className="mt-1 min-h-[42px] w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:bg-canvas focus:outline-none"
+                  autoFocus={mode === 'reset'}
+                />
+              </div>
+            )}
 
             {error && (
               <p role="alert" className="text-xs font-medium text-red-700">
                 {error}
               </p>
             )}
+            {info && (
+              <p role="status" className="text-xs font-medium text-emerald-700">
+                {info}
+              </p>
+            )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-accent py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+              className="min-h-[44px] w-full rounded-lg bg-accent py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
             >
               {loading
                 ? 'Please wait...'
                 : mode === 'signin'
                   ? 'Sign In'
-                  : 'Create Account'}
+                  : mode === 'signup'
+                    ? 'Create Account'
+                    : mode === 'forgot'
+                      ? 'Send Reset Link'
+                      : 'Update Password'}
             </button>
+
+            {mode === 'forgot' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signin');
+                  setError('');
+                  setInfo('');
+                }}
+                className="min-h-[38px] w-full text-xs font-medium text-muted hover:text-ink"
+              >
+                Back to Sign In
+              </button>
+            )}
           </form>
         )}
       </div>

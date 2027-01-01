@@ -89,48 +89,60 @@ export async function fetchUserLicenseStatus(
     };
   }
 
+  let hadQueryError = false;
+
   // 1. Direct query to public.licenses (matches original Zap dashboard/page.tsx)
   try {
-    const { data: licenseRow } = await supabase
+    const { data: licenseRow, error } = await supabase
       .from('licenses')
       .select('plan_status, expires_at')
       .eq('user_id', userId)
       .maybeSingle();
 
-    const evaluated = evaluateLicenseRow(
-      licenseRow as Record<string, unknown> | null
-    );
-    if (evaluated) return evaluated;
+    if (error) {
+      hadQueryError = true;
+    } else {
+      const evaluated = evaluateLicenseRow(
+        licenseRow as Record<string, unknown> | null
+      );
+      if (evaluated) return evaluated;
+    }
   } catch {
-    // Continue to profiles fallback.
+    hadQueryError = true;
   }
 
   // 2. Fallback query to public.profiles
   try {
-    const { data: profileRow } = await supabase
+    const { data: profileRow, error } = await supabase
       .from('profiles')
       .select('*')
       .eq('id', userId)
       .maybeSingle();
 
-    const evaluated = evaluateLicenseRow(
-      profileRow as Record<string, unknown> | null
-    );
-    if (evaluated) return evaluated;
+    if (error) {
+      hadQueryError = true;
+    } else {
+      const evaluated = evaluateLicenseRow(
+        profileRow as Record<string, unknown> | null
+      );
+      if (evaluated) return evaluated;
+    }
   } catch {
-    // Continue to pending payment check.
+    hadQueryError = true;
   }
 
   // 3. Check if user has a pending payment submission
   try {
-    const { data: pendingRows } = await supabase
+    const { data: pendingRows, error } = await supabase
       .from('gcash_payments')
       .select('id, status')
       .eq('user_id', userId)
       .eq('status', 'pending')
       .limit(1);
 
-    if (Array.isArray(pendingRows) && pendingRows.length > 0) {
+    if (error) {
+      hadQueryError = true;
+    } else if (Array.isArray(pendingRows) && pendingRows.length > 0) {
       return {
         status: 'pending',
         label: 'Pending',
@@ -139,12 +151,21 @@ export async function fetchUserLicenseStatus(
       };
     }
   } catch {
-    // Default to trial/free.
+    hadQueryError = true;
+  }
+
+  if (hadQueryError) {
+    return {
+      status: 'error',
+      label: 'Sync Unavailable',
+      expiresAt: null,
+      daysRemaining: null,
+    };
   }
 
   return {
-    status: 'trial',
-    label: 'Trial',
+    status: 'free',
+    label: 'Free / Sandbox',
     expiresAt: null,
     daysRemaining: null,
   };
@@ -234,8 +255,6 @@ export interface SubmitGcashPaymentInput {
   userId: string;
   referenceNumber: string;
   amount: number;
-  planType: string;
-  senderName?: string;
 }
 
 export async function submitGcashPayment(
@@ -248,16 +267,36 @@ export async function submitGcashPayment(
     };
   }
 
-  // Matches public.gcash_payments schema after adding optional app_edition column
+  const cleanRef = input.referenceNumber.trim();
+  if (cleanRef.length < 4 || cleanRef.length > 64) {
+    return {
+      success: false,
+      error: 'Reference number must be between 4 and 64 characters.',
+    };
+  }
+  if (!Number.isFinite(input.amount) || input.amount <= 0) {
+    return {
+      success: false,
+      error: 'Payment amount must be greater than zero.',
+    };
+  }
+
+  // Matches public.gcash_payments schema with app_edition tag
   const { error } = await supabase.from('gcash_payments').insert({
     user_id: input.userId,
-    reference_number: input.referenceNumber.trim(),
+    reference_number: cleanRef,
     amount: input.amount,
     status: 'pending',
     app_edition: APP_EDITION,
   });
 
   if (error) {
+    if (error.code === '23505' || error.message.toLowerCase().includes('duplicate')) {
+      return {
+        success: false,
+        error: 'That reference number has already been submitted.',
+      };
+    }
     return { success: false, error: error.message };
   }
 

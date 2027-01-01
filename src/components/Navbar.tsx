@@ -8,7 +8,8 @@ interface NavbarProps {
   license: LicenseSummary;
   activeView: AppView;
   onChangeView: (view: AppView) => void;
-  onOpenAccount: () => void;
+  onOpenSignIn: () => void;
+  onOpenSignUp: () => void;
   onSignOut: () => void;
 }
 
@@ -24,7 +25,8 @@ export function Navbar({
   license,
   activeView,
   onChangeView,
-  onOpenAccount,
+  onOpenSignIn,
+  onOpenSignUp,
   onSignOut,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -128,14 +130,14 @@ export function Navbar({
             <>
               <button
                 type="button"
-                onClick={onOpenAccount}
+                onClick={onOpenSignIn}
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-hairline bg-canvas px-3.5 text-sm font-medium text-ink hover:bg-surface"
               >
                 Sign In
               </button>
               <button
                 type="button"
-                onClick={onOpenAccount}
+                onClick={onOpenSignUp}
                 className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover"
               >
                 Start 3-Day Free Trial
@@ -149,7 +151,7 @@ export function Navbar({
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink hover:bg-surface md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-hairline bg-canvas text-ink hover:bg-surface md:hidden"
         >
           {mobileOpen ? (
             <X className="h-5 w-5" strokeWidth={1.5} />
@@ -213,7 +215,7 @@ export function Navbar({
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    onOpenAccount();
+                    onOpenSignIn();
                   }}
                   className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-hairline bg-canvas px-4 text-sm font-medium text-ink hover:bg-surface"
                 >
@@ -223,7 +225,7 @@ export function Navbar({
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    onOpenAccount();
+                    onOpenSignUp();
                   }}
                   className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-white hover:bg-accent-hover"
                 >

@@ -26,7 +26,13 @@ export interface PlanOption {
   savingsPhp?: number;
 }
 
-export type AccountPlanStatus = 'active' | 'trial' | 'pending' | 'expired' | 'free';
+export type AccountPlanStatus =
+  | 'active'
+  | 'trial'
+  | 'pending'
+  | 'expired'
+  | 'free'
+  | 'error';
 
 export interface LicenseSummary {
   status: AccountPlanStatus;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createInitialSnippets, DEFAULT_FOLDERS } from '../config/seed';
 import type { Snippet, ToastMessage, ZapPersistedState } from '../types/zap';
 
@@ -40,8 +40,12 @@ function loadState(): ZapPersistedState {
 export function useZapStore() {
   const [state, setState] = useState<ZapPersistedState>(loadState);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const snippetsRef = useRef(state.snippets);
+  const foldersRef = useRef(state.folders);
 
   useEffect(() => {
+    snippetsRef.current = state.snippets;
+    foldersRef.current = state.folders;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
@@ -135,19 +139,17 @@ export function useZapStore() {
 
   const deleteSnippet = useCallback(
     (id: string) => {
-      setState((prev) => {
-        const target = prev.snippets.find((s) => s.id === id);
-        if (target) {
-          pushToast({
-            tone: 'default',
-            title: `Deleted ${target.trigger}`,
-          });
-        }
-        return {
-          ...prev,
-          snippets: prev.snippets.filter((item) => item.id !== id),
-        };
-      });
+      const target = snippetsRef.current.find((s) => s.id === id);
+      setState((prev) => ({
+        ...prev,
+        snippets: prev.snippets.filter((item) => item.id !== id),
+      }));
+      if (target) {
+        pushToast({
+          tone: 'default',
+          title: `Deleted ${target.trigger}`,
+        });
+      }
     },
     [pushToast]
   );
@@ -164,21 +166,22 @@ export function useZapStore() {
   const addFolder = useCallback(
     (name: string): boolean => {
       const trimmed = name.trim();
-      if (!trimmed) return false;
-      let added = false;
+      if (!trimmed || trimmed.toLowerCase() === 'all') return false;
+      if (
+        foldersRef.current.some((f) => f.toLowerCase() === trimmed.toLowerCase())
+      ) {
+        return false;
+      }
       setState((prev) => {
         if (
           prev.folders.some((f) => f.toLowerCase() === trimmed.toLowerCase())
         ) {
           return prev;
         }
-        added = true;
         return { ...prev, folders: [...prev.folders, trimmed] };
       });
-      if (added) {
-        pushToast({ tone: 'success', title: `Folder added: ${trimmed}` });
-      }
-      return added;
+      pushToast({ tone: 'success', title: `Folder added: ${trimmed}` });
+      return true;
     },
     [pushToast]
   );
@@ -212,36 +215,51 @@ export function useZapStore() {
           return false;
         }
 
-        const validSnippets: Snippet[] = parsed.snippets
-          .filter(
-            (s): s is Snippet =>
-              typeof s === 'object' &&
-              s !== null &&
-              typeof s.trigger === 'string' &&
-              typeof s.title === 'string' &&
-              typeof s.body === 'string'
-          )
-          .map((s) => ({
+        const seenTriggers = new Set<string>();
+        const validSnippets: Snippet[] = [];
+        for (const s of parsed.snippets) {
+          if (
+            typeof s !== 'object' ||
+            s === null ||
+            typeof s.trigger !== 'string' ||
+            typeof s.title !== 'string' ||
+            typeof s.body !== 'string'
+          ) {
+            continue;
+          }
+          const cleanTrigger = s.trigger.trim();
+          if (!cleanTrigger || /\s/.test(cleanTrigger)) {
+            continue;
+          }
+          const trigKey = cleanTrigger.toLowerCase();
+          if (seenTriggers.has(trigKey)) {
+            continue;
+          }
+          seenTriggers.add(trigKey);
+          validSnippets.push({
             id:
-              typeof s.id === 'string' && s.id
-                ? s.id
+              typeof s.id === 'string' && s.id.trim()
+                ? s.id.trim()
                 : `sn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            trigger: s.trigger.trim(),
-            title: s.title.trim(),
+            trigger: cleanTrigger,
+            title: s.title.trim() || cleanTrigger,
             folder:
-              typeof s.folder === 'string' && s.folder.trim()
+              typeof s.folder === 'string' &&
+              s.folder.trim() &&
+              s.folder.trim().toLowerCase() !== 'all'
                 ? s.folder.trim()
                 : DEFAULT_FOLDERS[0],
             body: s.body,
             usageCount:
-              typeof s.usageCount === 'number' && s.usageCount >= 0
+              typeof s.usageCount === 'number' && Number.isFinite(s.usageCount) && s.usageCount >= 0
                 ? s.usageCount
                 : 0,
             updatedAt:
               typeof s.updatedAt === 'string'
                 ? s.updatedAt
                 : new Date().toISOString(),
-          }));
+          });
+        }
 
         const folderSet = new Set<string>(
           Array.isArray(parsed.folders) ? parsed.folders : DEFAULT_FOLDERS

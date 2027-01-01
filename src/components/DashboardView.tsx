@@ -50,7 +50,7 @@ export function DashboardView({
   const badgeClass =
     license.status === 'active'
       ? 'border-ink bg-ink text-[#FACC15]'
-      : license.status === 'expired'
+      : license.status === 'expired' || license.status === 'error'
         ? 'border-red-200 bg-red-50 text-red-700'
         : 'border-bolt/50 bg-bolt-soft text-ink';
 
@@ -109,7 +109,7 @@ export function DashboardView({
                     ? `${license.daysRemaining} ${
                         license.daysRemaining === 1 ? 'day' : 'days'
                       }`
-                    : '0 days'}
+                    : '—'}
                 </dd>
               </div>
             </dl>
@@ -155,11 +155,12 @@ export function DashboardView({
           <div className="mt-6 border-t border-hairline pt-4">
             <a
               href={DESKTOP_DOWNLOAD_PATH}
-              download="Zap-VA-Windows.exe"
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={() =>
                 onNotify('Downloading Zap-VA-Windows.exe', 'success')
               }
-              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-white hover:bg-accent-hover"
             >
               <Download className="h-4 w-4" strokeWidth={1.5} />
               <span>Download Zap-VA-Windows.exe</span>

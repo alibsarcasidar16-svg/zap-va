@@ -1,6 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
-import { AccountModal } from './components/AccountModal';
+import { AccountModal, type AccountModalMode } from './components/AccountModal';
 import { BillingView } from './components/BillingView';
 import { DashboardView } from './components/DashboardView';
 import { FeaturesSection } from './components/FeaturesSection';
@@ -33,13 +33,34 @@ const DEFAULT_LICENSE: LicenseSummary = {
   daysRemaining: null,
 };
 
+function parseInitialRoute(): 'signup' | 'billing' | 'dashboard' | 'reset-password' | null {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = (params.get('view') ?? '').trim().toLowerCase();
+    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    const candidate = viewParam || path.replace(/^\//, '');
+    if (
+      candidate === 'signup' ||
+      candidate === 'billing' ||
+      candidate === 'dashboard' ||
+      candidate === 'reset-password'
+    ) {
+      return candidate;
+    }
+  } catch {
+    // Ignore URL parsing errors.
+  }
+  return null;
+}
+
 export default function App() {
   const store = useZapStore();
 
   const [activeView, setActiveView] = useState<AppView>('landing');
   const [accountOpen, setAccountOpen] = useState(false);
+  const [accountMode, setAccountMode] = useState<AccountModalMode>('signin');
   const [pendingBillingPlan, setPendingBillingPlan] = useState<PlanId>('1m');
-  const [routeBillingAfterAuth, setRouteBillingAfterAuth] = useState(false);
+  const [postAuthView, setPostAuthView] = useState<'dashboard' | 'billing'>('dashboard');
 
   const [user, setUser] = useState<User | null>(null);
   const [license, setLicense] = useState<LicenseSummary>(DEFAULT_LICENSE);
@@ -58,6 +79,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const route = parseInitialRoute();
+    if (route === 'signup') {
+      setAccountMode('signup');
+      setPostAuthView('dashboard');
+      setAccountOpen(true);
+    } else if (route === 'billing') {
+      setPostAuthView('billing');
+    } else if (route === 'dashboard') {
+      setPostAuthView('dashboard');
+    } else if (route === 'reset-password') {
+      setAccountMode('reset');
+      setAccountOpen(true);
+    }
+
     if (!supabase) return;
     let mounted = true;
 
@@ -67,13 +102,23 @@ export default function App() {
       setUser(sessionUser);
       if (sessionUser) {
         void refreshAccountData(sessionUser.id);
+        if (route === 'billing' || route === 'dashboard') {
+          setActiveView(route);
+        }
+      } else if (route === 'billing' || route === 'dashboard') {
+        setAccountMode('signin');
+        setAccountOpen(true);
       }
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (!mounted) return;
       const sessionUser = session?.user ?? null;
       setUser(sessionUser);
+      if (event === 'PASSWORD_RECOVERY') {
+        setAccountMode('reset');
+        setAccountOpen(true);
+      }
       if (sessionUser) {
         void refreshAccountData(sessionUser.id);
       } else {
@@ -90,13 +135,36 @@ export default function App() {
     };
   }, [refreshAccountData]);
 
+  const handleOpenSignIn = () => {
+    if (user) {
+      setActiveView('dashboard');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setPostAuthView('dashboard');
+    setAccountMode('signin');
+    setAccountOpen(true);
+  };
+
+  const handleOpenSignUp = () => {
+    if (user) {
+      setActiveView('dashboard');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setPostAuthView('dashboard');
+    setAccountMode('signup');
+    setAccountOpen(true);
+  };
+
   const handleOpenBilling = (planId: PlanId = '1m') => {
     setPendingBillingPlan(planId);
     if (user) {
       setActiveView('billing');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      setRouteBillingAfterAuth(true);
+      setPostAuthView('billing');
+      setAccountMode('signin');
       setAccountOpen(true);
     }
   };
@@ -131,15 +199,8 @@ export default function App() {
           setActiveView(view);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        onOpenAccount={() => {
-          if (user) {
-            setActiveView('dashboard');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          } else {
-            setRouteBillingAfterAuth(false);
-            setAccountOpen(true);
-          }
-        }}
+        onOpenSignIn={handleOpenSignIn}
+        onOpenSignUp={handleOpenSignUp}
         onSignOut={handleSignOut}
       />
 
@@ -168,14 +229,7 @@ export default function App() {
         ) : (
           <div className="bg-canvas">
             <Hero
-              onStartTrial={() => {
-                if (user) {
-                  setActiveView('dashboard');
-                } else {
-                  setRouteBillingAfterAuth(false);
-                  setAccountOpen(true);
-                }
-              }}
+              onStartTrial={handleOpenSignUp}
               onDownloadClick={handleDownloadClick}
             />
 
@@ -197,14 +251,7 @@ export default function App() {
             <FeaturesSection />
 
             <PricingSection
-              onStartTrial={() => {
-                if (user) {
-                  setActiveView('dashboard');
-                } else {
-                  setRouteBillingAfterAuth(false);
-                  setAccountOpen(true);
-                }
-              }}
+              onStartTrial={handleOpenSignUp}
               onOpenUpgrade={handleOpenBilling}
             />
 
@@ -219,18 +266,19 @@ export default function App() {
         <AccountModal
           user={user}
           license={license}
+          initialMode={accountMode}
           onClose={() => setAccountOpen(false)}
           onOpenUpgrade={() => {
             setAccountOpen(false);
             handleOpenBilling(pendingBillingPlan);
           }}
           onSignedOut={handleSignOut}
+          onAuthSuccess={() => {
+            setActiveView(postAuthView);
+            setPostAuthView('dashboard');
+          }}
           onNotify={(title, tone) => {
             store.pushToast({ title, tone: tone ?? 'default' });
-            if (tone === 'success' && title.toLowerCase().includes('signed in')) {
-              setActiveView(routeBillingAfterAuth ? 'billing' : 'dashboard');
-              setRouteBillingAfterAuth(false);
-            }
           }}
         />
       )}

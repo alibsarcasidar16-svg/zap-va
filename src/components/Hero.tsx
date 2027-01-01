@@ -58,7 +58,8 @@ export function Hero({ onStartTrial, onDownloadClick }: HeroProps) {
 
             <a
               href={DESKTOP_DOWNLOAD_PATH}
-              download="Zap-VA-Windows.exe"
+              target="_blank"
+              rel="noopener noreferrer"
               onClick={onDownloadClick}
               className="inline-flex min-h-[44px] items-center justify-center gap-1.5 px-3 text-sm font-medium text-muted hover:text-ink"
             >

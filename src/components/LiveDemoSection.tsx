@@ -102,7 +102,16 @@ export function LiveDemoSection({
   };
 
   const handleQuickTest = (trig: string) => {
-    const result = expandTriggerInText(trig, trig.length, snippets);
+    const matched =
+      snippets.find((s) => s.trigger.trim().toLowerCase() === trig.toLowerCase()) ??
+      snippets[0];
+    if (!matched) {
+      setSandboxText('');
+      setLastExpanded(null);
+      sandboxRef.current?.focus();
+      return;
+    }
+    const result = expandTriggerInText(matched.trigger, matched.trigger.length, snippets);
     setSandboxText(result.nextText);
     if (result.matchedSnippet) {
       setLastExpanded(result.matchedSnippet.trigger);
@@ -186,6 +195,9 @@ export function LiveDemoSection({
       });
       setIsCreating(false);
       setSelectedId(created.id);
+      if (activeFolder !== 'all' && activeFolder !== created.folder) {
+        setActiveFolder(created.folder);
+      }
     } else if (selectedSnippet) {
       onUpdateSnippet(selectedSnippet.id, {
         trigger: trimmedTrigger,
@@ -193,6 +205,9 @@ export function LiveDemoSection({
         folder,
         body,
       });
+      if (activeFolder !== 'all' && activeFolder !== folder) {
+        setActiveFolder(folder);
+      }
     }
   };
 
@@ -238,7 +253,7 @@ export function LiveDemoSection({
                   key={trig}
                   type="button"
                   onClick={() => handleQuickTest(trig)}
-                  className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-[11px] font-medium text-ink hover:border-ink hover:bg-bolt-soft"
+                  className="min-h-[36px] rounded-md border border-hairline bg-canvas px-3 py-1 font-mono text-[11px] font-medium text-ink hover:border-ink hover:bg-bolt-soft sm:min-h-[32px]"
                 >
                   Test {trig}
                 </button>
@@ -396,17 +411,23 @@ export function LiveDemoSection({
                         const next = snippets.find(
                           (s) => s.id !== selectedSnippet.id
                         );
-                        setSelectedId(next?.id ?? null);
+                        if (next) {
+                          setIsCreating(false);
+                          setSelectedId(next.id);
+                        } else {
+                          setSelectedId(null);
+                          setIsCreating(true);
+                        }
                       }}
                       aria-label="Delete snippet"
-                      className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-canvas px-2.5 py-1.5 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-lg border border-hairline bg-canvas px-2.5 py-1.5 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700"
                     >
                       <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                     </button>
                   )}
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1 rounded-lg bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
                   >
                     <Check className="h-3.5 w-3.5" strokeWidth={1.5} />
                     <span>Save</span>
